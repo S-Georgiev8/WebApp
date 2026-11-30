@@ -1,4 +1,6 @@
-﻿using SalonBooking.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using SalonBooking.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace SalonBooking.Data
 {
