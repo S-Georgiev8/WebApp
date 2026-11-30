@@ -6,6 +6,6 @@
         public Employee Employee { get; set; } = null!; // Check later
 
         public int ServiceId { get; set; }
-        public ServiceCollection Service { get; set; } = null!;
+        public Service Service { get; set; } = null!;
     }
 }
