@@ -17,10 +17,11 @@ namespace SalonBooking.Controllers
         public IActionResult Index(int? year, int? month)
         {
             var employees = _context.Employees.ToList();
-
+            var appointments = _context.Appointments.ToList();
             DateTime selectedMonth;
 
-            
+
+
 
             if (year == null && month == null)
             {
@@ -36,8 +37,8 @@ namespace SalonBooking.Controllers
                 ViewBag.ErrorMessage = "Не можете да преглеждате предишни месеци!";
             }
 
-
-                ViewBag.SelectedMonth = selectedMonth;
+            ViewBag.Appointments = appointments;
+            ViewBag.SelectedMonth = selectedMonth;
 
             return View(employees);
         }
