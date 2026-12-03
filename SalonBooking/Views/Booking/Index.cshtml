@@ -81,8 +81,7 @@
     string currentMonthToString = selectedMonth.ToString("MMMM");
     currentMonthToString = char.ToUpper(currentMonthToString[0]) + currentMonthToString.Substring(1);
 
-    DateTime currentMonth = DateTime.Now;
-    int nextMonth = currentMonth.AddMonths(1).Month;
+
 
     int daysInCurrentMonth = DateTime.DaysInMonth(currentYear, selectedMonth.Month);
 
@@ -123,7 +122,7 @@
         }
         @* празни квадратчета за да се мачва ден от седмицата с ден от месеца*@
         @for (int i = 0; i < offset; i++)
-        {
+        {  
             <div></div>
         }
         @*извеждане на всеки ден от текущия месец*@

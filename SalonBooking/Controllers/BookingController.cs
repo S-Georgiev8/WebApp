@@ -22,21 +22,22 @@ namespace SalonBooking.Controllers
             var employees = _context.Employees.ToList();
             var appointments = _context.Appointments.ToList();
             DateTime selectedMonth;
+            DateTime currentMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
 
 
 
 
-            if (year == null || month == null)
+            if (year == null || month == null || month < 1 || month > 12 || year < 2026)
             {
-                selectedMonth = DateTime.Now;
+                selectedMonth = currentMonth;
             }
             else
             {
                 selectedMonth = new DateTime(year.Value, month.Value, 1);
             }
-            if (selectedMonth < new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1))
+            if (selectedMonth < currentMonth)
             {
-                selectedMonth = DateTime.Now;
+                selectedMonth = currentMonth;
                 ViewBag.ErrorMessage = "Не можете да преглеждате предишни месеци!";
             }
 
