@@ -1,0 +1,49 @@
+﻿@model List<SalonBooking.Models.Appointment>
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<h1>Моите часове - unfinished</h1>
+@*"Id, ClientId, ServiceId, EmployeeId, StartTime, EndTime, Status, SpecialNotes, TotalPrice, CreationTime"*@
+<div class="row gap-3 justify-content-center">
+    @foreach (var appointment in Model)
+    {
+        
+        <div class="card col-md-3">
+            <div class="card-body">
+                <h5 class="card-title">@appointment.Service.Name</h5>
+                <p class="card-text">@appointment.SpecialNotes</p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">@appointment.Id</li>
+                <li class="list-group-item">@appointment.Employee.Id</li>
+                <li class="list-group-item">@appointment.Employee.FullName</li>
+                <li class="list-group-item">@User.Identity.Name</li>
+                <li class="list-group-item">На @appointment.StartTime.ToString("dd.MM.yyyy") в @appointment.StartTime.ToString("HH:mm") - @appointment.EndTime.ToString("HH:mm") ч.</li>
+                <li class="list-group-item">Цена: @appointment.TotalPrice €</li>
+            </ul>
+            @* <div class="card-body">
+                <a href="#" class="card-link">Card link</a>
+                <a href="#" class="card-link">Another link</a>
+            </div> *@
+        </div>
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+        
+    
+    
+    }
+</div>
+<div>
+    <a asp-action="Index" class="btn btn-primary">Назад</a>
+</div>

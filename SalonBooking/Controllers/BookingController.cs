@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using SalonBooking.Data;
 using SalonBooking.Models;
+using System.Security.Claims;
 
 namespace SalonBooking.Controllers
 {
@@ -23,7 +26,7 @@ namespace SalonBooking.Controllers
 
 
 
-            if (year == null && month == null)
+            if (year == null || month == null)
             {
                 selectedMonth = DateTime.Now;
             }
@@ -41,6 +44,125 @@ namespace SalonBooking.Controllers
             ViewBag.SelectedMonth = selectedMonth;
 
             return View(employees);
+        }
+
+        [HttpGet("Booking/Create")]
+        //[Bind("Id, ClientId, ServiceId, EmployeeId, StartTime, EndTime, Status, SpecialNotes, TotalPrice, CreationTime")] Appointment appointment
+        public IActionResult Create(int? year, int? month, int? day)
+        {
+            var employees = _context.Employees.ToList();
+            var appointments = _context.Appointments.ToList();
+
+            DateTime startTime;
+
+            if (year == null || month == null || day == null)
+            {
+                startTime = DateTime.Now;
+            }
+            else
+            {
+                startTime = new DateTime(year.Value, month.Value, day.Value);
+            }
+
+            //ViewData["EmployeeId"] = new SelectList(_context.Employees, "Id", "FullName");
+            ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+
+            ViewBag.StartTime = startTime;
+            ViewBag.Employees = employees;
+            ViewBag.Appointments = appointments;
+
+
+            return View();
+        }
+
+        [HttpPost("Booking/Create")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(int? year, int? month, int? day, TimeSpan selectedTime, Appointment appointment)
+        {
+
+            var employees = _context.Employees
+                .Where(employee => employee.IsActive)
+                .Where(employee => employee.EmployeeServices.Any(es => es.ServiceId == appointment.ServiceId))
+                .ToList();
+
+            var appointments = _context.Appointments.ToList();
+            var services = _context.Services.ToList();
+            var service = services.FirstOrDefault(s => s.Id == appointment.ServiceId);
+
+
+            var employee = employees.FirstOrDefault();
+            if (employee == null)
+            {
+                return BadRequest("Служителят не е намерен.");
+            }
+
+
+            DateTime startTime;
+            DateTime endTime;
+            if (year == null || month == null || day == null) startTime = DateTime.Now;
+            else { startTime = new DateTime(year.Value, month.Value, day.Value).Add(selectedTime); }
+
+
+            int duration = service.DurationMinutes;
+            endTime = startTime.AddMinutes(duration);
+
+            if (selectedTime < new TimeSpan(8, 0, 0) || selectedTime > new TimeSpan(18, 0, 0))
+            {
+                ViewBag.ErrorMessage = "Работното време е от 8:00 до 18:00, изберете подходящо време!";
+                ViewBag.StartTime = startTime;
+                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                return View();
+            }
+
+            var availableEmployyes = employees
+                .Where(employee => !employee.Appointments.Any(a => a.StartTime < appointment.EndTime && a.EndTime > appointment.StartTime));
+
+            
+            
+
+
+
+
+
+            
+
+
+
+            appointment.ClientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            appointment.EmployeeId = employee.Id;
+            appointment.StartTime = startTime;
+            appointment.EndTime = endTime;
+            appointment.TotalPrice = service.Price;
+            appointment.Status = AppointmentStatus.Pending;
+
+            _context.Appointments.Add(appointment);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+
+        }
+
+        public IActionResult MyAppointments()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var appointments = _context.Appointments
+                .Where(a => a.ClientId == userId)
+                .Include(a => a.Employee)
+                .Include(a => a.Service)
+                .ToList();
+
+            return View(appointments);
+        }
+
+        public IActionResult AdminAppointments()
+        {
+            var appointments = _context.Appointments
+                .Include(a => a.Employee)
+                .Include(a => a.Service)
+                .ToList();
+
+            return View(appointments);
         }
     }
 }

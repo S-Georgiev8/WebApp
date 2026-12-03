@@ -26,7 +26,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Запази час</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="MyAppointments" asp-action="Index">Моите часове</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="MyAppointments">Моите часове</a></li>
                         }
 
                         @* Само за администратор *@
@@ -35,7 +35,7 @@
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Администрация</a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="AdminAppointments" asp-action="Index">Всички часове</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Booking" asp-action="AdminAppointments">Всички часове</a></li>
                                     <li><a class="dropdown-item" asp-controller="Reports" asp-action="Index">Справки</a></li>
                                 </ul>
                             </li>
@@ -64,7 +64,7 @@
         </nav>
     </header>
 
-    <main class="container py-4 flex-grow-1">
+    <main class="container py-4 flex-grow-1 position-relative">
         <partial name="_Notifications" />
         @RenderBody()
     </main>

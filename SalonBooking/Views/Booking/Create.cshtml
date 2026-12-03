@@ -1,0 +1,90 @@
+﻿@model SalonBooking.Models.Appointment;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <style>
+        .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    </style>
+@{
+    DateTime startTime = ViewBag.StartTime;﻿
+    List<Employee> employees = ViewBag.Employees;
+    List<Appointment> appointments = ViewBag.Appointments;
+}
+
+    <h1>Запазване на час</h1>
+    @*"Id, ClientId, ServiceId, EmployeeId, StartTime, EndTime, Status, SpecialNotes, TotalPrice, CreationTime"*@
+    <hr />
+    <div>
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger" role="alert">
+            <span class="material-symbols-outlined">
+                warning
+            </span>
+            @ViewBag.ErrorMessage
+        </div>
+    }
+    
+    
+</div>
+    <div class="row">
+        <div class="col-md-4">
+            <form asp-action="Create" method="POST" asp-controller="Booking">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="year" value="@startTime.Year" />
+                <input type="hidden" name="month" value="@startTime.Month" />
+                <input type="hidden" name="day" value="@startTime.Day" />
+
+                @* <div class="form-group">
+                    <label asp-for="EmployeeId" class="control-label"></label>
+                    <select asp-for="EmployeeId" class="form-control" asp-items="ViewBag.EmployeeId"></select>
+                </div>
+ *@
+                <div class="form-group">
+                    <label asp-for="ServiceId" class="control-label">Изберете услуга</label>
+                    <select asp-for="ServiceId" class="form-control" asp-items="ViewBag.ServiceId"></select>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label">Изберете време</label>
+                    <input id="time" type="time" name="selectedTime" class="form-control" autocomplete="off" required />
+                    <span asp-validation-for="StartTime" class="text-danger"></span>
+                </div>  
+
+                <div class="form-group">
+                    <label asp-for="SpecialNotes" class="control-label">Забележка</label>
+                    <input asp-for="SpecialNotes" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="SpecialNotes" class="text-danger"></span>
+                </div>
+
+                @* <div class="form-group">
+                    <label asp-for="Status" class="control-label"></label>
+                    <input asp-for="Status" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Status" class="text-danger"></span>
+                </div> *@
+
+                
+
+
+                <div class="buttons">
+                    <div class="form-group">
+                        <input type="submit" value="Запази" class="btn btn-primary" />
+                    </div>
+                    <div>
+                        <a asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+    }
