@@ -1,0 +1,17 @@
+﻿@model EmployeeFormViewModel
+
+@{
+    ViewData["Title"] = "Добави служител";
+}
+
+<h1>Добави служител</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_EmployeeForm" model="Model" />
+    <button type="submit" class="btn btn-dark">Запази</button>
+    <a asp-action="Manage" class="btn btn-secondary">Назад</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

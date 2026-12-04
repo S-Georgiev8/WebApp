@@ -1,0 +1,51 @@
+﻿@model IEnumerable<Employee>
+
+@{
+    ViewData["Title"] = "Служители";
+}
+
+<h1>Служители</h1>
+
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Manage" class="btn btn-dark">Управление на служители</a>
+    </p>
+}
+
+@if (!Model.Any())
+{
+    <p>В момента няма активни служители.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var employee in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">@employee.FullName</h2>
+
+                        <h3 class="h6">Услуги</h3>
+
+                        @if (!employee.EmployeeServices.Any())
+                        {
+                            <p class="text-muted">Няма добавени услуги.</p>
+                        }
+                        else
+                        {
+                            <ul>
+                                @foreach (var link in employee.EmployeeServices
+                                    .OrderBy(es => es.Service.Name))
+                                {
+                                    <li>@link.Service.Name</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

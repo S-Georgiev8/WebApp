@@ -1,0 +1,40 @@
+﻿@model EmployeeFormViewModel
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label"></label>
+    <input asp-for="FullName" class="form-control" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+</div>
+
+<fieldset class="mb-3">
+    <legend class="h6">Услуги, които извършва</legend>
+
+    @if (!Model.AvailableServices.Any())
+    {
+        <p class="text-muted">Няма добавени услуги.</p>
+    }
+    else
+    {
+        @foreach (var service in Model.AvailableServices)
+        {
+            var checkboxId = $"service-{service.Id}";
+            var isSelected = Model.SelectedServiceIds.Contains(service.Id);
+
+            <div class="form-check">
+                <input class="form-check-input"
+                       type="checkbox"
+                       id="@checkboxId"
+                       name="SelectedServiceIds"
+                       value="@service.Id"
+                       checked="@isSelected" />
+                <label class="form-check-label" for="@checkboxId">
+                    @service.Name
+                </label>
+            </div>
+        }
+    }
+</fieldset>

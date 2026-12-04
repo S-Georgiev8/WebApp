@@ -1,0 +1,62 @@
+﻿@model IEnumerable<Employee>
+
+@{
+    ViewData["Title"] = "Управление на служители";
+}
+
+<h1>Управление на служители</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-success">Добави служител</a>
+    <a asp-action="Index" class="btn btn-secondary">Публичен списък</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Име</th>
+            <th>Услуги</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var employee in Model)
+        {
+            <tr>
+                <td>@employee.FullName</td>
+                <td>
+                    @string.Join(", ",
+                        employee.EmployeeServices.Select(es => es.Service.Name))
+                </td>
+                <td>@(employee.IsActive ? "Активен" : "Неактивен")</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@employee.Id"
+                       class="btn btn-sm btn-primary">
+                        Редактирай
+                    </a>
+
+                    <form asp-action="SetActive" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@employee.Id" />
+                        <input type="hidden" name="isActive"
+                               value="@(!employee.IsActive)" />
+
+                        @if (employee.IsActive)
+                        {
+                            <button type="submit" class="btn btn-sm btn-warning">
+                                Деактивирай
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-sm btn-success">
+                                Активирай
+                            </button>
+                        }
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
