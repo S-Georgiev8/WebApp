@@ -1,0 +1,101 @@
+﻿@model MyAppointmentsViewModel
+
+@{
+    ViewData["Title"] = "Моите часове";
+}
+
+@functions {
+    private static string StatusText(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Pending => "Чака потвърждение",
+        AppointmentStatus.Confirmed => "Потвърден",
+        AppointmentStatus.Cancelled => "Отменен",
+        _ => "Неизвестен"
+    };
+}
+
+<h1>Моите часове</h1>
+
+<h2 class="h4 mt-4">Предстоящи</h2>
+
+@if (!Model.Upcoming.Any())
+{
+    <p>Нямате предстоящи часове.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Услуга</th>
+                    <th>Служител</th>
+                    <th>Начало</th>
+                    <th>Край</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var appointment in Model.Upcoming)
+                {
+                    <tr>
+                        <td>@appointment.ServiceName</td>
+                        <td>@appointment.EmployeeName</td>
+                        <td>@appointment.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@appointment.EndTime.ToString("HH:mm")</td>
+                        <td>@StatusText(appointment.Status)</td>
+                        <td>
+                            @if (appointment.Status != AppointmentStatus.Cancelled)
+                            {
+                                <form asp-action="Cancel"
+                                      asp-route-id="@appointment.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Сигурни ли сте, че искате да отмените часа?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Отмени
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h4 mt-5">Минали</h2>
+
+@if (!Model.Past.Any())
+{
+    <p>Нямате минали часове.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Услуга</th>
+                    <th>Служител</th>
+                    <th>Начало</th>
+                    <th>Край</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var appointment in Model.Past)
+                {
+                    <tr>
+                        <td>@appointment.ServiceName</td>
+                        <td>@appointment.EmployeeName</td>
+                        <td>@appointment.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@appointment.EndTime.ToString("HH:mm")</td>
+                        <td>@StatusText(appointment.Status)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
