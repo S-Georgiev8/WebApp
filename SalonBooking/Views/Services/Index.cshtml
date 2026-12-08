@@ -2,60 +2,196 @@
 
 @{
     ViewData["Title"] = "Услуги";
+    var search = ViewData["Search"]?.ToString() ?? string.Empty;
+    var isAdmin = User.IsInRole("Admin");
+
+    string ImageFor(string serviceName) => serviceName switch
+    {
+        "Боядисване" => "~/images/services/hair-coloring.jpeg",
+        "Дамско подстригване" => "~/images/services/womens-haircut.jpeg",
+        "Маникюр" => "~/images/services/manicure.jpeg",
+        "Мъжко подстригване" => "~/images/services/mens-haircut.jpeg",
+        "Педикюр" => "~/images/services/pedicure.jpeg",
+        "Професионален грим" => "~/images/services/makeup.jpeg",
+        "Почистване на лице" => "~/images/services/facial-cleaning.jpeg",
+        _ => "~/images/services/default.jpeg"
+    };
 }
 
-<h1>Услуги</h1>
+<div class="container py-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between
+        align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-2">
+                @(isAdmin ? "Управление на услугите" : "Услуги")
+            </h1>
+            <p class="text-body-secondary mb-0">
+                Изберете подходящата услуга и запазете своя час.
+            </p>
+        </div>
 
-<form asp-action="Index" method="get" class="mb-3">
-    <label for="search">Търсене по име</label>
-    <input id="search" name="search" value="@ViewData["Search"]" />
-    <button type="submit" class="btn btn-dark">Търси</button>
-    <a asp-action="Index" class="btn btn-secondary">Изчисти</a>
-</form>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <form asp-action="Index"
+                  method="get"
+                  class="d-flex flex-column flex-sm-row gap-2">
+                <label for="search" class="visually-hidden">Търсене по име</label>
+                <input id="search"
+                       name="search"
+                       value="@search"
+                       class="form-control"
+                       style="width: 15rem; max-width: 100%;"
+                       placeholder="Търсене по име" />
 
-@if (User.IsInRole("Admin"))
-{
-    <p>
-        <a asp-action="Create" class="btn btn-success">Добави услуга</a>
-    </p>
-}
+                <button type="submit" class="btn btn-primary text-nowrap">
+                    Търси
+                </button>
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary text-nowrap">
+                    Изчисти
+                </a>
+            </form>
 
-@if (!Model.Any())
-{
-    <p>Няма намерени услуги.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Име</th>
-                <th>Описание</th>
-                <th>Цена</th>
-                <th>Продължителност</th>
-                @if (User.IsInRole("Admin"))
-                {
-                    <th>Действия</th>
-                }
-            </tr>
-        </thead>
-        <tbody>
+            @if (isAdmin)
+            {
+                <a asp-action="Create" class="btn btn-primary text-nowrap">
+                    Добави услуга
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @success
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                    aria-label="Затвори"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                    aria-label="Затвори"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border">
+            Няма намерени услуги. Опитайте с друга дума за търсене.
+        </div>
+    }
+    else if (isAdmin)
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Снимка</th>
+                        <th scope="col">Услуга</th>
+                        <th scope="col">Цена</th>
+                        <th scope="col">Продължителност</th>
+                        <th scope="col" class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="service-admin-image bg-body-secondary">
+                                    <span class="small text-body-secondary">
+                                        Снимката предстои
+                                    </span>
+                                    <img src="@Url.Content(ImageFor(service.Name))"
+                                         alt="@service.Name"
+                                         loading="lazy"
+                                         onerror="this.remove()" />
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@service.Name</div>
+                                <div class="small text-body-secondary">
+                                    @(string.IsNullOrWhiteSpace(service.Description)
+                                        ? "Няма описание."
+                                        : service.Description)
+                                </div>
+                            </td>
+                            <td>@service.Price.ToString("F2") лв.</td>
+                            <td>@service.DurationMinutes мин.</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit"
+                                   asp-route-id="@service.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Редактирай
+                                </a>
+                                <a asp-action="Delete"
+                                   asp-route-id="@service.Id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    Изтрий
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
             @foreach (var service in Model)
             {
-                <tr>
-                    <td>@service.Name</td>
-                    <td>@service.Description</td>
-                    <td>@service.Price.ToString("F2") лв.</td>
-                    <td>@service.DurationMinutes мин.</td>
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <td>
-                            <a asp-action="Edit" asp-route-id="@service.Id">Редактирай</a> |
-                            <a asp-action="Delete" asp-route-id="@service.Id">Изтрий</a>
-                        </td>
-                    }
-                </tr>
+                <div class="col">
+                    <article class="card h-100">
+                        <div class="ratio ratio-16x9 bg-body-secondary">
+                            <span class="d-flex align-items-center
+                                justify-content-center small text-body-secondary">
+                                Снимката предстои
+                            </span>
+                            <img src="@Url.Content(ImageFor(service.Name))"
+                                 alt="@service.Name"
+                                 class="service-card-image"
+                                 loading="lazy"
+                                 onerror="this.remove()" />
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h2 class="h5 card-title">@service.Name</h2>
+
+                            <p class="card-text text-body-secondary">
+                                @(string.IsNullOrWhiteSpace(service.Description)
+                                    ? "Описание не е добавено."
+                                    : service.Description)
+                            </p>
+
+                            <div class="d-flex justify-content-between gap-3
+                                border-top pt-3 mb-3 mt-auto">
+                                <div>
+                                    <div class="small text-body-secondary">Цена</div>
+                                    <strong>@service.Price.ToString("F2") лв.</strong>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small text-body-secondary">
+                                        Продължителност
+                                    </div>
+                                    <strong>@service.DurationMinutes мин.</strong>
+                                </div>
+                            </div>
+
+                            <a asp-controller="Booking"
+                               asp-action="Index"
+                               asp-route-serviceId="@service.Id"
+                               class="btn btn-primary w-100">
+                                Запази час
+                            </a>
+                        </div>
+                    </article>
+                </div>
             }
-        </tbody>
-    </table>
-}
+        </div>
+    }
+</div>
