@@ -26,7 +26,7 @@
                 @(isAdmin ? "Управление на услугите" : "Услуги")
             </h1>
             <p class="text-body-secondary mb-0">
-                Изберете подходящата услуга и запазете своя час.
+                @(isAdmin ? " " : "Изберете подходящата услуга и запазете своя час.")
             </p>
         </div>
 
@@ -128,11 +128,14 @@
                                    class="btn btn-sm btn-outline-primary">
                                     Редактирай
                                 </a>
-                                <a asp-action="Delete"
-                                   asp-route-id="@service.Id"
-                                   class="btn btn-sm btn-outline-danger">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteServiceModal"
+                                        data-service-id="@service.Id"
+                                        data-service-name="@service.Name">
                                     Изтрий
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     }
@@ -194,4 +197,62 @@
             }
         </div>
     }
+
+    @if (isAdmin)
+    {
+        <div class="modal fade"
+             id="deleteServiceModal"
+             tabindex="-1"
+             aria-labelledby="deleteServiceModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="deleteServiceModalLabel">
+                            Изтриване на услуга
+                        </h2>
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Затвори"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        Сигурни ли сте, че искате да изтриете услугата
+                        „<span id="deleteServiceName"></span>“?
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Отказ
+                        </button>
+
+                        <form asp-action="Delete" method="post">
+                            <input type="hidden" name="id" id="deleteServiceId" />
+                            <button type="submit" class="btn btn-danger">
+                                Изтрий услугата
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+@section Scripts {
+    <script>
+        const deleteModal = document.getElementById("deleteServiceModal");
+
+        deleteModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+
+            document.getElementById("deleteServiceId").value =
+                button.getAttribute("data-service-id");
+
+            document.getElementById("deleteServiceName").textContent =
+                button.getAttribute("data-service-name");
+        });
+    </script>
+}

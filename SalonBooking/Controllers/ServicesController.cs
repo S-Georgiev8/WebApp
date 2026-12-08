@@ -6,7 +6,6 @@ using SalonBooking.Models;
 
 namespace SalonBooking.Controllers
 {
-    [AllowAnonymous]
     public class ServicesController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -88,17 +87,6 @@ namespace SalonBooking.Controllers
 
             TempData["Success"] = "Услугата е обновена.";
             return RedirectToAction(nameof(Index));
-        }
-
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            var service = await _db.Services.FindAsync(id);
-
-            if (service == null)
-                return NotFound();
-
-            return View(service);
         }
 
         [HttpPost]
