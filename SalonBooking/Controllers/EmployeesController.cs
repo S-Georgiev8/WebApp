@@ -226,5 +226,38 @@ namespace SalonBooking.Controllers
 
             return RedirectToAction(nameof(Manage));
         }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var employee = await _db.Employees.FindAsync(id);
+
+            if (employee == null)
+                return NotFound();
+
+            var hasAppointments = await _db.Appointments
+                .AnyAsync(a => a.EmployeeId == id);
+
+            if (hasAppointments)
+            {
+                TempData["Error"] =
+                    "Служителят има записани часове и не може да бъде изтрит. Можете да го деактивирате.";
+                return RedirectToAction(nameof(Manage));
+            }
+
+            var employeeServices = await _db.EmployeeServices
+                .Where(es => es.EmployeeId == id)
+                .ToListAsync();
+
+            _db.EmployeeServices.RemoveRange(employeeServices);
+            _db.Employees.Remove(employee);
+
+            await _db.SaveChangesAsync();
+
+            TempData["Success"] = "Служителят е изтрит.";
+            return RedirectToAction(nameof(Manage));
+        }
     }
 }
