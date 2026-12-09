@@ -84,7 +84,7 @@ public class AdminAppointmentsController : Controller
         {
             TempData["Error"] = "Часът не е намерен.";
         }
-        else if (appointment.Status != AppointmentStatus.Cancelled)
+        else if (appointment.Status == AppointmentStatus.Cancelled)
         {
             TempData["Error"] = "Часът вече е отменен.";
         }

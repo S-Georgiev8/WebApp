@@ -14,13 +14,16 @@ public class ReportViewModel
 
     public decimal Turnover { get; set; }
     public int ConfirmedCount { get; set; }
+    public int PendingCount {  get; set; }
 
     public List<ServiceStatRow> TopServices { get; set; } = new();
 
     public class ServiceStatRow
     {
         public string ServiceName { get; set; } = string.Empty;
-        public int BookingsCount { get; set; }
+        public int ConfirmedCount { get; set; }
+        public int PendingCount { get; set; }
+        public int TotalCount => ConfirmedCount + PendingCount;
         public decimal Revenue { get; set; }
     }
 }

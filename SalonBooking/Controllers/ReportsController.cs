@@ -41,16 +41,18 @@ public class ReportsController : Controller
 
         model.Turnover = confirmed.Sum(a => a.TotalPrice);
         model.ConfirmedCount = confirmed.Count;
+        model.PendingCount = appointments.Count(a => a.Status == AppointmentStatus.Pending);
 
         model.TopServices = appointments
             .GroupBy(a => a.Service.Name)
             .Select(g => new ReportViewModel.ServiceStatRow
             {
                 ServiceName = g.Key,
-                BookingsCount = g.Count(),
+                ConfirmedCount = g.Count(a => a.Status == AppointmentStatus.Confirmed),
+                PendingCount = g.Count(a => a.Status == AppointmentStatus.Pending),
                 Revenue = g.Where(a => a.Status == AppointmentStatus.Confirmed).Sum(a => a.TotalPrice)
             })
-            .OrderByDescending(r => r.BookingsCount)
+            .OrderByDescending(r => r.TotalCount)
             .ThenBy(r => r.ServiceName)
             .ToList();
 

@@ -23,19 +23,27 @@
 @if (ViewData.ModelState.IsValid)
 {
     <div class="row g-3 mb-4">
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
-                    <div class="text-muted">Оборот за периода</div>
+                    <div class="text-muted">Оборот (потвърдени)</div>
                     <div class="fs-3 fw-bold">@Model.Turnover.ToString("0.00") лв.</div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
             <div class="card">
                 <div class="card-body">
                     <div class="text-muted">Потвърдени часове</div>
                     <div class="fs-3 fw-bold">@Model.ConfirmedCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Чакащи потвърждение</div>
+                    <div class="fs-3 fw-bold">@Model.PendingCount</div>
                 </div>
             </div>
         </div>
@@ -54,8 +62,10 @@
                 <tr>
                     <th>#</th>
                     <th>Услуга</th>
-                    <th>Брой записвания</th>
-                    <th>Приход (потвърдени)</th>
+                    <th>Потвърдени</th>
+                    <th>Чакащи</th>
+                    <th>Общо</th>
+                    <th>Приход</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,11 +75,23 @@
                     <tr>
                         <td>@(i + 1)</td>
                         <td>@row.ServiceName</td>
-                        <td>@row.BookingsCount</td>
+                        <td>@row.ConfirmedCount</td>
+                        <td class="text-muted">@row.PendingCount</td>
+                        <td class="fw-bold">@row.TotalCount</td>
                         <td>@row.Revenue.ToString("0.00") лв.</td>
                     </tr>
                 }
             </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td></td>
+                    <td>Общо</td>
+                    <td>@Model.ConfirmedCount</td>
+                    <td>@Model.PendingCount</td>
+                    <td>@(Model.ConfirmedCount + Model.PendingCount)</td>
+                    <td>@Model.Turnover.ToString("0.00") лв.</td>
+                </tr>
+            </tfoot>
         </table>
     }
 }
