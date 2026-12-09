@@ -4,48 +4,88 @@
     ViewData["Title"] = "Служители";
 }
 
-<h1>Служители</h1>
-
-@if (User.IsInRole("Admin"))
-{
-    <p>
-        <a asp-action="Manage" class="btn btn-dark">Управление на служители</a>
-    </p>
-}
-
-@if (!Model.Any())
-{
-    <p>В момента няма активни служители.</p>
-}
-else
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-        @foreach (var employee in Model)
+@functions {
+    private static string ImageFor(Employee employee) =>
+        employee.FullName switch
         {
-            <div class="col">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h2 class="h5 card-title">@employee.FullName</h2>
+            "Елена Петрова" => "~/images/employees/elena-petrova.jpeg",
+            "Ива Георгиева" => "~/images/employees/iva-georgieva.jpeg",
+            "Мария Иванова" => "~/images/employees/maria-ivanova.jpeg",
+            "Николай Димитров" => "~/images/employees/nikolay-dimitrov.jpeg",
+            "Десислава Колева" => "~/images/employees/desislava-koleva.jpeg",
+            _ => "~/images/employees/employee-placeholder.jpeg"
+        };
+}
 
-                        <h3 class="h6">Услуги</h3>
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-2">Служители</h1>
+            <p class="text-body-secondary mb-0">
+                Запознайте се с нашия екип и услугите, които предлага.
+            </p>
+        </div>
 
-                        @if (!employee.EmployeeServices.Any())
-                        {
-                            <p class="text-muted">Няма добавени услуги.</p>
-                        }
-                        else
-                        {
-                            <ul>
-                                @foreach (var link in employee.EmployeeServices
-                                    .OrderBy(es => es.Service.Name))
-                                {
-                                    <li>@link.Service.Name</li>
-                                }
-                            </ul>
-                        }
-                    </div>
-                </div>
-            </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Manage" class="btn btn-outline-primary">
+                Управление на служители
+            </a>
         }
     </div>
-}
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border" role="status">
+            В момента няма активни служители.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-xl-2 g-4">
+            @foreach (var employee in Model)
+            {
+                <div class="col">
+                    <article class="card employee-profile-card h-100 shadow-sm">
+                        <img src="@Url.Content(ImageFor(employee))"
+                             alt="@employee.FullName"
+                             class="employee-profile-card__photo rounded-circle"
+                             width="140"
+                             height="140"
+                             loading="lazy"
+                             decoding="async" />
+
+                        <div class="card-body employee-profile-card__body d-flex align-items-center">
+                            <div>
+                                <h2 class="h5 mb-2">@employee.FullName</h2>
+
+                                <h3 class="small text-body-secondary mb-2">
+                                    Услуги
+                                </h3>
+
+                                @if (!employee.EmployeeServices.Any())
+                                {
+                                    <p class="small text-body-secondary mb-0">
+                                        Няма добавени услуги.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var link in employee.EmployeeServices
+                                            .OrderBy(es => es.Service.Name))
+                                        {
+                                            <span class="badge rounded-pill text-bg-light border text-dark">
+                                                @link.Service.Name
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</div>
