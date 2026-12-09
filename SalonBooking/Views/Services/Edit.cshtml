@@ -1,0 +1,42 @@
+﻿@model Service
+
+@{
+    ViewData["Title"] = "Редактирай услуга";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-7">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Редактирай услуга</h1>
+                <p class="text-body-secondary mb-0">
+                    Променете информацията за услугата.
+                </p>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Edit"
+                          asp-route-id="@Model.Id"
+                          method="post">
+                        <partial name="_ServiceForm" model="Model" />
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                Запази промените
+                            </button>
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Назад
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

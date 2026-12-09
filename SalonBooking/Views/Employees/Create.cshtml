@@ -1,0 +1,36 @@
+﻿@model EmployeeFormViewModel
+
+@{
+    ViewData["Title"] = "Добави служител";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Добави служител</h1>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <partial name="_EmployeeForm" model="Model" />
+
+                        <div class="d-grid d-sm-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                Добави служителя
+                            </button>
+                            <a asp-action="Manage" class="btn btn-outline-secondary">
+                                Назад
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,135 @@
+﻿@model IEnumerable<Employee>
+
+@{
+    ViewData["Title"] = "Управление на служители";
+}
+
+@functions {
+    private static string ImageFor(Employee employee) =>
+        employee.FullName switch
+        {
+            "Елена Петрова" => "~/images/employees/elena-petrova.jpeg",
+            "Ива Георгиева" => "~/images/employees/iva-georgieva.jpeg",
+            "Мария Иванова" => "~/images/employees/maria-ivanova.jpeg",
+            "Николай Димитров" => "~/images/employees/nikolay-dimitrov.jpeg",
+            "Десислава Колева" => "~/images/employees/desislava-koleva.jpeg",
+            _ => "~/images/employees/employee-placeholder.jpeg"
+        };
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-2">Управление на служители</h1>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Create" class="btn btn-primary">
+                Добави служител
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Публичен списък
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border" role="status">
+            Няма добавени служители.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Служител</th>
+                            <th scope="col">Услуги</th>
+                            <th scope="col">Статус</th>
+                            <th scope="col">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var employee in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@Url.Content(ImageFor(employee))"
+                                             alt="@employee.FullName"
+                                             width="48"
+                                             height="48"
+                                             class="rounded-circle object-fit-cover" />
+                                        <span class="fw-semibold">@employee.FullName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var link in employee.EmployeeServices
+                                            .OrderBy(es => es.Service.Name))
+                                        {
+                                            <span class="badge rounded-pill text-bg-light border text-dark">
+                                                @link.Service.Name
+                                            </span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (employee.IsActive)
+                                    {
+                                        <span class="badge text-bg-success">Активен</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">Неактивен</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@employee.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Редактирай
+                                        </a>
+
+                                        <form asp-action="SetActive" method="post">
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@employee.Id" />
+
+                                            @if (employee.IsActive)
+                                            {
+                                                <input type="hidden"
+                                                       name="isActive"
+                                                       value="false" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-warning">
+                                                    Деактивирай
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <input type="hidden"
+                                                       name="isActive"
+                                                       value="true" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success">
+                                                    Активирай
+                                                </button>
+                                            }
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
