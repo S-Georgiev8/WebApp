@@ -31,7 +31,7 @@ namespace SalonBooking.Controllers
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
-            return View();
+            return View(new Service());
         }
 
         [HttpPost]
