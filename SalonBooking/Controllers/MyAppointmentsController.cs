@@ -26,7 +26,7 @@ namespace SalonBooking.Controllers
         {
             var clientId = _userManager.GetUserId(User);
 
-            if(clientId == null)
+            if (clientId == null)
             {
                 return Challenge();
             }
