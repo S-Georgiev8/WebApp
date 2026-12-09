@@ -1,0 +1,93 @@
+﻿@model AdminAppointmentsViewModel
+@{
+    ViewData["Title"] = "Всички часове";
+
+    string StatusText(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Pending => "Чакащ",
+        AppointmentStatus.Confirmed => "Потвърден",
+        AppointmentStatus.Cancelled => "Отменен",
+        _ => s.ToString()
+    };
+
+    string StatusCss(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Pending => "bg-warning text-dark",
+        AppointmentStatus.Confirmed => "bg-success",
+        AppointmentStatus.Cancelled => "bg-secondary",
+        _ => "bg-light"
+    };
+
+    var dateValue = Model.Date?.ToString("yyyy-MM-dd");
+}
+<h1 class="h3 mb-3">Всички часове</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label" for="date">Дата</label>
+        <input type="date" id="date" name="date" value="@dateValue" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label" for="employeeId">Служител</label>
+        <select id="employeeId" name="employeeId" asp-items="Model.Employees" class="form-select">
+            <option value="">Всички служители</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-dark">Филтрирай</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
+@if (Model.Appointments.Count == 0)
+{
+    <div class="alert alert-info">Няма часове по избраните критерии.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Дата и час</th>
+                <th>Клиент</th>
+                <th>Услуга</th>
+                <th>Служител</th>
+                <th>Цена</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Appointments)
+            {
+                <tr>
+                    <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                    <td>@a.Client.FullName<br /><small class="text-muted">@a.Client.Email</small></td>
+                    <td>@a.Service.Name</td>
+                    <td>@a.Employee.FullName</td>
+                    <td>@a.TotalPrice.ToString("0.00") лв.</td>
+                    <td><span class="badge @StatusCss(a.Status)">@StatusText(a.Status)</span></td>
+                    <td class="text-nowrap">
+                        @if (a.Status == AppointmentStatus.Pending)
+                        {
+                            <form asp-action="ConfirmAppointment" asp-route-id="@a.Id" method="post" class="d-inline">
+                                <input type="hidden" name="date" value="@dateValue" />
+                                <input type="hidden" name="employeeId" value="@Model.EmployeeId" />
+                                <button type="submit" class="btn btn-success btn-sm">Потвърди</button>
+                            </form>
+                        }
+                        @if (a.Status != AppointmentStatus.Cancelled)
+                        {
+                            <form asp-action="CancelAppointment" asp-route-id="@a.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Сигурни ли сте, че искате да отмените този час?');">
+                                <input type="hidden" name="date" value="@dateValue" />
+                                <input type="hidden" name="employeeId" value="@Model.EmployeeId" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Отмени</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

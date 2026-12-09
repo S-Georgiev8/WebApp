@@ -1,0 +1,22 @@
+﻿@model int
+@{
+    var title = Model switch
+    {
+        404 => "Страницата не е намерена",
+        403 => "Достъп отказан",
+        _ => "Възникна грешка"
+    };
+    var text = Model switch
+    {
+        404 => "Адресът, който търсите, не съществува или е преместен.",
+        403 => "Нямате права за тази страница.",
+        _ => "Нещо се обърка. Моля, опитайте отново по-късно."
+    };
+    ViewData["Title"] = title;
+}
+<div class="text-center py-5">
+    <div class="display-1 fw-bold text-muted">@Model</div>
+    <h1 class="h3">@title</h1>
+    <p>@text</p>
+    <a class="btn btn-dark" asp-controller="Home" asp-action="Index">Към началото</a>
+</div>

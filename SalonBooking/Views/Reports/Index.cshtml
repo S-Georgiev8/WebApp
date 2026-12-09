@@ -1,0 +1,75 @@
+﻿@model ReportViewModel
+@{
+    ViewData["Title"] = "Справки";
+}
+<h1 class="h3 mb-3">Справки</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label asp-for="From" class="form-label"></label>
+        <input asp-for="From" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <label asp-for="To" class="form-label"></label>
+        <input asp-for="To" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-dark">Покажи</button>
+    </div>
+</form>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+@if (ViewData.ModelState.IsValid)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Оборот за периода</div>
+                    <div class="fs-3 fw-bold">@Model.Turnover.ToString("0.00") лв.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-muted">Потвърдени часове</div>
+                    <div class="fs-3 fw-bold">@Model.ConfirmedCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Най-търсени услуги</h2>
+
+    @if (Model.TopServices.Count == 0)
+    {
+        <div class="alert alert-info">Няма записани часове за избрания период.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Услуга</th>
+                    <th>Брой записвания</th>
+                    <th>Приход (потвърдени)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.TopServices.Count; i++)
+                {
+                    var row = Model.TopServices[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td>@row.ServiceName</td>
+                        <td>@row.BookingsCount</td>
+                        <td>@row.Revenue.ToString("0.00") лв.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
