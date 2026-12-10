@@ -48,6 +48,7 @@ else
     <table class="table table-striped align-middle">
         <thead>
             <tr>
+                <th class="text-start">№</th>
                 <th>Дата и час</th>
                 <th>Клиент</th>
                 <th>Услуга</th>
@@ -58,9 +59,11 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var a in Model.Appointments)
+            @for (int i = 0; i < Model.Appointments.Count; i++)
             {
+                var a = Model.Appointments[i];
                 <tr>
+                    <td class="fw-bold">@(i + 1)</td>
                     <td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
                     <td>@a.Client.FullName<br /><small class="text-muted">@a.Client.Email</small></td>
                     <td>@a.Service.Name</td>
