@@ -110,6 +110,13 @@ namespace SalonBooking.Controllers
             if (year == null || month == null || day == null) startTime = DateTime.Now;
             else { startTime = new DateTime(year.Value, month.Value, day.Value).Add(selectedTime); }
 
+            if (startTime.Date < DateTime.Today)
+            {
+                ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
+                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewBag.StartTime = startTime;
+                return View();
+            }
 
             int duration = service.DurationMinutes;
             endTime = startTime.AddMinutes(duration);
@@ -121,6 +128,13 @@ namespace SalonBooking.Controllers
                 ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
                 return View();
             }
+
+            // Преизчисляване на началния час ако крайното време надвишава 18:00
+            if(endTime.TimeOfDay > new TimeSpan(18, 0, 0)){
+                startTime = startTime.AddMinutes(-duration);
+                endTime = startTime.AddMinutes(duration);
+            }
+            
 
             var availableEmployyes = employees
                 .Where(employee => !employee.Appointments.Any(a => a.StartTime < appointment.EndTime && a.EndTime > appointment.StartTime));

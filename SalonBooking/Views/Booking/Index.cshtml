@@ -92,7 +92,21 @@
     int offset = ((int)selectedMonth.DayOfWeek + 6) % 7;
 }
 
-<div id="calendar" style="padding-top: 200px;">
+<div id="calendar" style="padding-top: 100px;">
+    <div class="d-flex flex-column legend pb-3" style="max-width: 500px; margin: 0 auto;">
+        <div class="d-flex mb-1">
+            <div class="circle-color rounded-circle border border-black" style="background: rgb(163, 163, 163, 0.65); opacity:0.5; width:25px; height:25px;"></div>
+            <span class="px-3">Изминал ден</span>
+        </div>
+        <div class="d-flex mb-1">
+            <button type="submit" class="circle-color rounded-circle border border-black" style="width:25px; height:25px;"></button>
+            <span class="px-3">Дни със заети часове</span>
+        </div>
+        <div class="d-flex mb-1">
+            <button type="submit" class="circle-color rounded-circle border border-black" style="background: rgb(53, 120, 53); width:25px; height:25px;"></button>
+            <span class="px-3">Свободни дни без часове</span>
+        </div>
+    </div>
     <div class="row" style="max-width: 700px; margin: 0 auto;">
         <form method="GET" asp-controller="Booking" asp-action="Index" class="col-md-4 text-center">
             <input type="hidden" name="year" value="@selectedMonth.AddMonths(-1).Year" />
@@ -201,10 +215,15 @@
     
     </div>
 </div>
+<div class="buttons d-flex justify-content-center mt-3">
+    <div class="form-group w-auto">
+        <a asp-controller="Services" asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+    </div>
+</div>
 @if (ViewBag.ErrorMessage != null)
 {
     
-    <div class="alert alert-danger row align-items-center" style="margin-top: 100px;" role="alert">
+    <div class="alert alert-danger row align-items-center" style="margin-top: 50px;" role="alert">
         <span class="material-symbols-outlined d-flex w-auto">
             warning
         </span>
