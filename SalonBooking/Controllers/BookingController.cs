@@ -26,7 +26,6 @@ namespace SalonBooking.Controllers
 
 
 
-
             if (year == null || month == null || month < 1 || month > 12 || year < 2026)
             {
                 selectedMonth = currentMonth;
@@ -63,6 +62,14 @@ namespace SalonBooking.Controllers
             else
             {
                 startTime = new DateTime(year.Value, month.Value, day.Value);
+            }
+
+            if(startTime.Date < DateTime.Today)
+            {
+                ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
+                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewBag.StartTime = startTime;
+                return View();
             }
 
             //ViewData["EmployeeId"] = new SelectList(_context.Employees, "Id", "FullName");
@@ -103,17 +110,31 @@ namespace SalonBooking.Controllers
             if (year == null || month == null || day == null) startTime = DateTime.Now;
             else { startTime = new DateTime(year.Value, month.Value, day.Value).Add(selectedTime); }
 
+            if (startTime.Date < DateTime.Today)
+            {
+                ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
+                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewBag.StartTime = startTime;
+                return View();
+            }
 
             int duration = service.DurationMinutes;
             endTime = startTime.AddMinutes(duration);
 
-            if (selectedTime < new TimeSpan(8, 0, 0) || selectedTime > new TimeSpan(18, 0, 0))
+            if (selectedTime < new TimeSpan(9, 0, 0) || selectedTime > new TimeSpan(18, 0, 0))
             {
-                ViewBag.ErrorMessage = "Работното време е от 8:00 до 18:00, изберете подходящо време!";
+                ViewBag.ErrorMessage = "Работното време е от 9:00 до 18:00, изберете подходящо време!";
                 ViewBag.StartTime = startTime;
                 ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
                 return View();
             }
+
+            // Преизчисляване на началния час ако крайното време надвишава 18:00
+            if(endTime.TimeOfDay > new TimeSpan(18, 0, 0)){
+                startTime = startTime.AddMinutes(-duration);
+                endTime = startTime.AddMinutes(duration);
+            }
+            
 
             var availableEmployyes = employees
                 .Where(employee => !employee.Appointments.Any(a => a.StartTime < appointment.EndTime && a.EndTime > appointment.StartTime));

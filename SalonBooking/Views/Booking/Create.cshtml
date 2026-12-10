@@ -20,14 +20,16 @@
     <hr />
     <div>
     @if (ViewBag.ErrorMessage != null)
-    {
-        <div class="alert alert-danger" role="alert">
-            <span class="material-symbols-outlined">
-                warning
-            </span>
-            @ViewBag.ErrorMessage
-        </div>
-    }
+{
+    
+    <div class="alert alert-danger row align-items-center" role="alert">
+        <span class="material-symbols-outlined d-flex w-auto">
+            warning
+        </span>
+        @ViewBag.ErrorMessage
+    </div>
+    
+}
     
     
 </div>
@@ -56,7 +58,7 @@
                 </div>  
 
                 <div class="form-group">
-                    <label asp-for="SpecialNotes" class="control-label">Забележка</label>
+                    <label asp-for="SpecialNotes" class="control-label">Бележка</label>
                     <input asp-for="SpecialNotes" class="form-control" autocomplete="off" />
                     <span asp-validation-for="SpecialNotes" class="text-danger"></span>
                 </div>
@@ -69,13 +71,14 @@
 
                 
 
-
-                <div class="buttons">
-                    <div class="form-group">
-                        <input type="submit" value="Запази" class="btn btn-primary" />
-                    </div>
-                    <div>
-                        <a asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+                <div >
+                    <div class="buttons row mt-3">
+                        <div class="form-group col-md-6 w-auto">
+                            <input type="submit" value="Запази" class="btn btn-primary" />
+                        </div>
+                        <div class="col-md-6 w-auto">
+                            <a asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+                        </div>
                     </div>
                 </div>
             </form>

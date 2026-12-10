@@ -92,7 +92,21 @@
     int offset = ((int)selectedMonth.DayOfWeek + 6) % 7;
 }
 
-<div id="calendar" style="padding-top: 200px;">
+<div id="calendar" style="padding-top: 100px;">
+    <div class="d-flex flex-column legend pb-3" style="max-width: 500px; margin: 0 auto;">
+        <div class="d-flex mb-1">
+            <div class="circle-color rounded-circle border border-black" style="background: rgb(163, 163, 163, 0.65); opacity:0.5; width:25px; height:25px;"></div>
+            <span class="px-3">Изминал ден</span>
+        </div>
+        <div class="d-flex mb-1">
+            <button type="submit" class="circle-color rounded-circle border border-black" style="width:25px; height:25px;"></button>
+            <span class="px-3">Дни със заети часове</span>
+        </div>
+        <div class="d-flex mb-1">
+            <button type="submit" class="circle-color rounded-circle border border-black" style="background: rgb(53, 120, 53); width:25px; height:25px;"></button>
+            <span class="px-3">Свободни дни без часове</span>
+        </div>
+    </div>
     <div class="row" style="max-width: 700px; margin: 0 auto;">
         <form method="GET" asp-controller="Booking" asp-action="Index" class="col-md-4 text-center">
             <input type="hidden" name="year" value="@selectedMonth.AddMonths(-1).Year" />
@@ -133,16 +147,38 @@
             a.StartTime.Day == day &&
             a.StartTime.Month == selectedMonth.Month &&
             a.StartTime.Year == selectedMonth.Year).ToList();
-            if (dailyAppointments.Any())
+
+            bool isPastDay =
+            selectedMonth.Year == DateTime.Today.Year &&
+            selectedMonth.Month == DateTime.Today.Month &&
+            day < DateTime.Today.Day;
+            if (isPastDay)
             {
-            
+                <form method="GET" aria-label="Ден @day" class="booked-day c-day" asp-controller="Booking" asp-action="Create">
+                    <input type="hidden" name="year" value="@selectedMonth.Year" />
+                    <input type="hidden" name="month" value="@selectedMonth.Month" />
+                    <input type="hidden" name="day" value="@day" />
+                    <button disabled type="submit" class="border border-black text-center calendar-day past-day"
+                            style="background: rgb(163, 163, 163, 0.65); opacity: 0.5; color: black !important; width: 100%;">
+                   
+                        @* VV text goes here VV *@
+                        @day
+                        @* ^^^text goes here ^^ *@
+                    </button>
+                    
+                
+                </form>
+            }
+            else if (dailyAppointments.Any())
+            {
+                
                 <form method="GET" aria-label="Ден @day" class="booked-day c-day" asp-controller="Booking" asp-action="Create">
                     <input type="hidden" name="year" value="@selectedMonth.Year" />
                     <input type="hidden" name="month" value="@selectedMonth.Month" />
                     <input type="hidden" name="day" value="@day" />
                     <button type="submit" class="border border-black text-center calendar-day booked-day"
                             data-appointments="@string.Join(", ", dailyAppointments.Select(a => a.StartTime.ToString("HH:mm") + "-" + a.EndTime.ToString("HH:mm") + "ч"))"
-                            style="background: rgb(53, 120, 53); color: white !important; width: 100%;">
+                            style="color: black !important;  width: 100%;">
                    
                         @* VV text goes here VV *@
                         @day
@@ -160,7 +196,7 @@
                     <input type="hidden" name="month" value="@selectedMonth.Month" />
                     <input type="hidden" name="day" value="@day" />
                     <button type="submit" class="border border-black text-center calendar-day"
-                            style="color: black !important; width:100%;">
+                            style="background: rgb(53, 120, 53); color: white !important; width:100%;">
 
                         @* VV text goes here VV *@
                         @day
@@ -179,10 +215,15 @@
     
     </div>
 </div>
+<div class="buttons d-flex justify-content-center mt-3">
+    <div class="form-group w-auto">
+        <a asp-controller="Services" asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+    </div>
+</div>
 @if (ViewBag.ErrorMessage != null)
 {
     
-    <div class="alert alert-danger row align-items-center" style="margin-top: 100px;" role="alert">
+    <div class="alert alert-danger row align-items-center" style="margin-top: 50px;" role="alert">
         <span class="material-symbols-outlined d-flex w-auto">
             warning
         </span>
