@@ -13,24 +13,36 @@
     DateTime startTime = ViewBag.StartTime;﻿
     List<Employee> employees = ViewBag.Employees;
     List<Appointment> appointments = ViewBag.Appointments;
+    List<Appointment> employeeAppointments = ViewBag.EmployeeAppointments;
 }
 
     <h1>Запазване на час</h1>
     @*"Id, ClientId, ServiceId, EmployeeId, StartTime, EndTime, Status, SpecialNotes, TotalPrice, CreationTime"*@
     <hr />
     <div>
-    @if (ViewBag.ErrorMessage != null)
+@if (ViewBag.ErrorMessage != null)
 {
     
-    <div class="alert alert-danger row align-items-center" role="alert">
+    <div class="alert alert-warning row align-items-center" role="alert">
         <span class="material-symbols-outlined d-flex w-auto">
             warning
         </span>
         @ViewBag.ErrorMessage
     </div>
+    <div class="alert alert-info row align-items-center" role="alert">
+        
+        <span class="material-symbols-outlined d-flex w-auto">
+            info
+        </span>
+        <span class="w-auto">Избрания служител има заети часове от:</span>
+        @if(employeeAppointments != null && employeeAppointments.Any())
+            @foreach(Appointment ea in employeeAppointments)
+            {
+                <span class="w-auto">@ea.StartTime.ToString("HH:mm") - @ea.EndTime.ToString("HH:mm");</span>
+            }
+    </div>
     
 }
-    
     
 </div>
     <div class="row">
@@ -78,7 +90,7 @@
                             <input type="submit" value="Запази" class="btn btn-primary" />
                         </div>
                         <div class="col-md-6 w-auto">
-                            <a asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
+                            <a asp-controller="Services" asp-action="Index" type="submit" class="btn btn-primary">Назад</a>
                         </div>
                     </div>
                 </div>
