@@ -18,20 +18,21 @@ namespace SalonBooking.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index(string? search)
         {
-            var services = _db.Services.AsNoTracking();
+            var services = await _db.Services.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
 
             if (!string.IsNullOrWhiteSpace(search))
-                services = services.Where(s => s.Name.Contains(search));
-
+            {
+                services = services.Where(s => s.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+            }
             ViewData["Search"] = search;
 
-            return View(await services.OrderBy(s => s.Name).ToListAsync());
+            return View(services);
         }
 
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
-            return View();
+            return View(new Service());
         }
 
         [HttpPost]

@@ -123,6 +123,14 @@
                                                 </button>
                                             }
                                         </form>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteEmployeeModal"
+                                                data-employee-id="@employee.Id"
+                                                data-employee-name="@employee.FullName">
+                                            Изтрий
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -132,4 +140,59 @@
             </div>
         </div>
     }
+    <div class="modal fade"
+         id="deleteEmployeeModal"
+         tabindex="-1"
+         aria-labelledby="deleteEmployeeModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="deleteEmployeeModalLabel">
+                        Изтриване на служител
+                    </h2>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Затвори"></button>
+                </div>
+
+                <div class="modal-body">
+                    Сигурни ли сте, че искате да изтриете служителя
+                    „<span id="deleteEmployeeName"></span>“?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Отказ
+                    </button>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" name="id" id="deleteEmployeeId" />
+                        <button type="submit" class="btn btn-danger">
+                            Изтрий служителя
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+@section Scripts {
+    <script>
+        const deleteEmployeeModal =
+            document.getElementById("deleteEmployeeModal");
+
+        deleteEmployeeModal?.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+
+            document.getElementById("deleteEmployeeId").value =
+                button.getAttribute("data-employee-id");
+
+            document.getElementById("deleteEmployeeName").textContent =
+                button.getAttribute("data-employee-name");
+        });
+    </script>
+}
