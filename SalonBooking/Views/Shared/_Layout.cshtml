@@ -25,7 +25,7 @@
                         @* Само за влезли потребители *@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Запази час</a></li>
+                            //<li class="nav-item"><a class="nav-link" asp-controller="Booking" asp-action="Index">Запази час</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="MyAppointments" asp-action="Index">Моите часове</a></li>
                         }
 

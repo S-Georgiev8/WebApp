@@ -68,6 +68,8 @@ namespace SalonBooking.Controllers
             {
                 startTime = new DateTime(year.Value, month.Value, day.Value);
             }
+
+            // извеждане на грешка ако потребителят се опита да запази час за услуга, без избрана услуга
             if (serviceId == null)
             {
                 ViewBag.ErrorMessage = "Невалидна услуга, моля върнете се и изберете наново!";
@@ -76,6 +78,8 @@ namespace SalonBooking.Controllers
                 ViewBag.StartTime = startTime;
                 return View();
             }
+
+            // извеждане на грешка ако се опитаме да запазим час в предишен ден
             if (startTime.Date < DateTime.Today)
             {
                 ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
@@ -127,7 +131,7 @@ namespace SalonBooking.Controllers
                 //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
                 ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
                 ViewBag.StartTime = startTime;
-                return View();
+                return View(appointment);
             }
 
             // извеждане на грешка ако се опитаме да запазим час в предишен ден
@@ -137,7 +141,7 @@ namespace SalonBooking.Controllers
                 //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
                 ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
                 ViewBag.StartTime = startTime;
-                return View();
+                return View(appointment);
             }
 
             int duration = service.DurationMinutes;
@@ -160,8 +164,9 @@ namespace SalonBooking.Controllers
                 ViewBag.StartTime = startTime;
                 ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
                 //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
-                return View();
+                return View(appointment);
             }
+
 
             // извеждане на грешка за припокриване на часове (например имаме 2 часа: 11:30-12:00 и 11:15-11:45)
             if (isEmployeeBusy)
@@ -183,7 +188,7 @@ namespace SalonBooking.Controllers
                 ViewBag.StartTime = startTime;
                 ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
                 //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
-                return View();
+                return View(appointment);
             }
 
             // Преизчисляване на началния час ако крайното време надвишава 18:00
