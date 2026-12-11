@@ -102,7 +102,7 @@
                                         : service.Description)
                                 </div>
                             </td>
-                            <td>@service.Price.ToString("F2") лв.</td>
+                            <td>@service.Price.ToString("F2") &euro;</td>
                             <td>@service.DurationMinutes мин.</td>
                             <td class="text-end text-nowrap">
                                 <a asp-action="Edit"
@@ -157,7 +157,7 @@
                                 border-top pt-3 mb-3 mt-auto">
                                 <div>
                                     <div class="small text-body-secondary">Цена</div>
-                                    <strong>@service.Price.ToString("F2") лв.</strong>
+                                    <strong>@service.Price.ToString("F2") &euro;</strong>
                                 </div>
                                 <div class="text-end">
                                     <div class="small text-body-secondary">
