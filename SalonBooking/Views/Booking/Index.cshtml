@@ -73,6 +73,7 @@
 @{
     DateTime selectedMonth = ViewBag.SelectedMonth;
     List<Appointment> appointments = ViewBag.Appointments;
+    int? serviceId = ViewBag.ServiceId;
 
     // variables
     int currentYear = selectedMonth.Year;
@@ -99,11 +100,11 @@
             <span class="px-3">Изминал ден</span>
         </div>
         <div class="d-flex mb-1">
-            <button type="submit" class="circle-color rounded-circle border border-black" style="width:25px; height:25px;"></button>
+            <button type="submit" class="circle-color rounded-circle border border-black" style="width:25px; height:25px; cursor: default;"></button>
             <span class="px-3">Дни със заети часове</span>
         </div>
         <div class="d-flex mb-1">
-            <button type="submit" class="circle-color rounded-circle border border-black" style="background: rgb(53, 120, 53); width:25px; height:25px;"></button>
+            <button type="submit" class="circle-color rounded-circle border border-black" style="background: rgb(53, 120, 53); width:25px; height:25px; cursor: default;"></button>
             <span class="px-3">Свободни дни без часове</span>
         </div>
     </div>
@@ -111,6 +112,7 @@
         <form method="GET" asp-controller="Booking" asp-action="Index" class="col-md-4 text-center">
             <input type="hidden" name="year" value="@selectedMonth.AddMonths(-1).Year" />
             <input type="hidden" name="month" value="@selectedMonth.AddMonths(-1).Month" />
+            <input type="hidden" name="serviceId" value="@serviceId" />
             <button class="arrows" type="submit">
                 <span class="material-symbols-outlined">
                     keyboard_double_arrow_left
@@ -121,6 +123,7 @@
         <form method="GET" asp-controller="Booking" asp-action="Index" class="col-md-4 text-center">
             <input type="hidden" name="year" value="@selectedMonth.AddMonths(1).Year" />
             <input type="hidden" name="month" value="@selectedMonth.AddMonths(1).Month" />
+            <input type="hidden" name="serviceId" value="@serviceId" />
             <button class="arrows" type="submit">
                 <span class="material-symbols-outlined">
                     double_arrow
@@ -158,6 +161,7 @@
                     <input type="hidden" name="year" value="@selectedMonth.Year" />
                     <input type="hidden" name="month" value="@selectedMonth.Month" />
                     <input type="hidden" name="day" value="@day" />
+                    <input type="hidden" name="serviceId" value="@serviceId" />
                     <button disabled type="submit" class="border border-black text-center calendar-day past-day"
                             style="background: rgb(163, 163, 163, 0.65); opacity: 0.5; color: black !important; width: 100%;">
                    
@@ -176,6 +180,7 @@
                     <input type="hidden" name="year" value="@selectedMonth.Year" />
                     <input type="hidden" name="month" value="@selectedMonth.Month" />
                     <input type="hidden" name="day" value="@day" />
+                    <input type="hidden" name="serviceId" value="@serviceId" />
                     <button type="submit" class="border border-black text-center calendar-day booked-day"
                             data-appointments="@string.Join(", ", dailyAppointments.Select(a => a.StartTime.ToString("HH:mm") + "-" + a.EndTime.ToString("HH:mm") + "ч"))"
                             style="color: black !important;  width: 100%;">
@@ -195,6 +200,7 @@
                     <input type="hidden" name="year" value="@selectedMonth.Year" />
                     <input type="hidden" name="month" value="@selectedMonth.Month" />
                     <input type="hidden" name="day" value="@day" />
+                    <input type="hidden" name="serviceId" value="@serviceId" />
                     <button type="submit" class="border border-black text-center calendar-day"
                             style="background: rgb(53, 120, 53); color: white !important; width:100%;">
 

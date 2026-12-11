@@ -17,7 +17,7 @@ namespace SalonBooking.Controllers
         {
             _context = context;
         }
-        public IActionResult Index(int? year, int? month)
+        public IActionResult Index(int? year, int? month, int? serviceId)
         {
             var employees = _context.Employees.ToList();
             var appointments = _context.Appointments.ToList();
@@ -42,19 +42,24 @@ namespace SalonBooking.Controllers
 
             ViewBag.Appointments = appointments;
             ViewBag.SelectedMonth = selectedMonth;
+            ViewBag.ServiceId = serviceId;
 
             return View(employees);
         }
 
         [HttpGet("Booking/Create")]
         //[Bind("Id, ClientId, ServiceId, EmployeeId, StartTime, EndTime, Status, SpecialNotes, TotalPrice, CreationTime")] Appointment appointment
-        public IActionResult Create(int? year, int? month, int? day)
+        public IActionResult Create(int? year, int? month, int? day, int? serviceId)
         {
-            var employees = _context.Employees.ToList();
+            var employees = _context.Employees
+            .Where(employee => employee.IsActive)
+            .Where(employee => employee.EmployeeServices.Any(es => es.ServiceId == serviceId))
+            .ToList();
+
             var appointments = _context.Appointments.ToList();
 
             DateTime startTime;
-
+            
             if (year == null || month == null || day == null)
             {
                 startTime = DateTime.Now;
@@ -63,21 +68,30 @@ namespace SalonBooking.Controllers
             {
                 startTime = new DateTime(year.Value, month.Value, day.Value);
             }
-
-            if(startTime.Date < DateTime.Today)
+            if (serviceId == null)
+            {
+                ViewBag.ErrorMessage = "Невалидна услуга, моля върнете се и изберете наново!";
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName");
+                ViewBag.StartTime = startTime;
+                return View();
+            }
+            if (startTime.Date < DateTime.Today)
             {
                 ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
-                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName");
                 ViewBag.StartTime = startTime;
                 return View();
             }
 
-            //ViewData["EmployeeId"] = new SelectList(_context.Employees, "Id", "FullName");
-            ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+            ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName");
+            //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
 
             ViewBag.StartTime = startTime;
             ViewBag.Employees = employees;
             ViewBag.Appointments = appointments;
+            ViewBag.ServiceId = serviceId;
 
 
             return View();
@@ -96,13 +110,8 @@ namespace SalonBooking.Controllers
             var appointments = _context.Appointments.ToList();
             var services = _context.Services.ToList();
             var service = services.FirstOrDefault(s => s.Id == appointment.ServiceId);
-
-
-            var employee = employees.FirstOrDefault();
-            if (employee == null)
-            {
-                return BadRequest("Служителят не е намерен.");
-            }
+            var employee = employees.FirstOrDefault(e => e.Id == appointment.EmployeeId);
+            
 
 
             DateTime startTime;
@@ -110,10 +119,23 @@ namespace SalonBooking.Controllers
             if (year == null || month == null || day == null) startTime = DateTime.Now;
             else { startTime = new DateTime(year.Value, month.Value, day.Value).Add(selectedTime); }
 
+
+            // извеждане на грешка ако служител не е намерен
+            if (employee == null)
+            {
+                ViewBag.ErrorMessage = "Служителят не е намерен!";
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
+                ViewBag.StartTime = startTime;
+                return View();
+            }
+
+            // извеждане на грешка ако се опитаме да запазим час в предишен ден
             if (startTime.Date < DateTime.Today)
             {
                 ViewBag.ErrorMessage = "Не можете да запазвате часове в изминали дни!";
-                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
                 ViewBag.StartTime = startTime;
                 return View();
             }
@@ -121,11 +143,46 @@ namespace SalonBooking.Controllers
             int duration = service.DurationMinutes;
             endTime = startTime.AddMinutes(duration);
 
+            bool isEmployeeBusy = _context.Appointments.Any(a =>
+                a.EmployeeId == employee.Id &&
+                a.StartTime < endTime &&
+                a.EndTime > startTime);
+
+            var employeeAppointments = _context.Appointments
+                .Where(a => a.EmployeeId == employee.Id &&a.StartTime.Date == startTime.Date)
+                .OrderBy(a => a.StartTime)
+                .ToList();
+
+            // извеждане на грешка за опит да се запази час във вече изминал такъв (например сега е 19:00, а някой се опитва да запази в 18:45)
+            if (startTime <= DateTime.Now)
+            {
+                ViewBag.ErrorMessage = "Не можете да записвате часове във вече изминал час! Моля, изберете друг час.";
+                ViewBag.StartTime = startTime;
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                return View();
+            }
+
+            // извеждане на грешка за припокриване на часове (например имаме 2 часа: 11:30-12:00 и 11:15-11:45)
+            if (isEmployeeBusy)
+            {
+                ViewBag.ErrorMessage = "Избраното време се припокрива с друг записан час, моля изберете друг час!";
+                ViewBag.StartTime = startTime;
+                ViewBag.EmployeeAppointments = employeeAppointments;
+                ViewBag.ServiceId = appointment.ServiceId;
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+
+                return View(appointment);
+            }
+
+            // проверка и извеждане на грешка дали избрания час съвпада с работното време на салона
             if (selectedTime < new TimeSpan(9, 0, 0) || selectedTime > new TimeSpan(18, 0, 0))
             {
                 ViewBag.ErrorMessage = "Работното време е от 9:00 до 18:00, изберете подходящо време!";
                 ViewBag.StartTime = startTime;
-                ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
+                ViewData["EmployeeId"] = new SelectList(employees, "Id", "FullName", appointment.EmployeeId);
+                //ViewData["ServiceId"] = new SelectList(_context.Services, "Id", "Name");
                 return View();
             }
 
@@ -134,24 +191,12 @@ namespace SalonBooking.Controllers
                 startTime = startTime.AddMinutes(-duration);
                 endTime = startTime.AddMinutes(duration);
             }
-            
-
-            var availableEmployyes = employees
-                .Where(employee => !employee.Appointments.Any(a => a.StartTime < appointment.EndTime && a.EndTime > appointment.StartTime));
 
             
-            
-
-
-
-
-
-            
-
-
 
             appointment.ClientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             appointment.EmployeeId = employee.Id;
+            appointment.ServiceId = service.Id;
             appointment.StartTime = startTime;
             appointment.EndTime = endTime;
             appointment.TotalPrice = service.Price;
@@ -164,27 +209,6 @@ namespace SalonBooking.Controllers
 
         }
 
-        public IActionResult MyAppointments()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var appointments = _context.Appointments
-                .Where(a => a.ClientId == userId)
-                .Include(a => a.Employee)
-                .Include(a => a.Service)
-                .ToList();
-
-            return View(appointments);
-        }
-
-        public IActionResult AdminAppointments()
-        {
-            var appointments = _context.Appointments
-                .Include(a => a.Employee)
-                .Include(a => a.Service)
-                .ToList();
-
-            return View(appointments);
-        }
+        
     }
 }
