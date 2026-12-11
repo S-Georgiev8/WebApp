@@ -236,7 +236,6 @@ namespace SalonBooking.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("SpecialNotes")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("StartTime")

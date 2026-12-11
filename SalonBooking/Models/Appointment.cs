@@ -18,7 +18,7 @@
 
         public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
-        public string SpecialNotes { get; set; }
+        public string? SpecialNotes { get; set; }
 
         public decimal TotalPrice { get; set; }
         public DateTime CreationTime { get; set; } = DateTime.Now;
