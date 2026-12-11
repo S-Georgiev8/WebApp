@@ -18,7 +18,7 @@ namespace SalonBooking.Models
 
         [Required(ErrorMessage = "Цената е задължителна")]
         [Range(0.01,1000, ErrorMessage = "Цената трябва да е по-голяма от 0.")]
-        [Display(Name = "Цена (лв.)")]
+        [Display(Name = "Цена (&euro;)")]
         public decimal Price {  get; set; }
 
 
