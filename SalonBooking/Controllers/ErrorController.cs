@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace SalonBooking.Controllers;
 
+/// <summary>
+/// Показва страниците за грешки (404, 500). Извиква се от UseStatusCodePagesWithReExecute
+/// и UseExceptionHandler в Program.cs.
+/// </summary>
 [AllowAnonymous]
 public class ErrorController : Controller
 {

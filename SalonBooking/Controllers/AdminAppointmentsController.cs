@@ -9,6 +9,10 @@ using System.Runtime.InteropServices;
 
 namespace SalonBooking.Controllers;
 
+
+/// <summary>
+/// Всички часове за администратора: филтри по дата и служител, потвърждаване и отмяна.
+/// </summary>
 [Authorize(Roles = "Admin")]
 public class AdminAppointmentsController : Controller
 {
@@ -52,6 +56,10 @@ public class AdminAppointmentsController : Controller
         return View(model);
     }
 
+
+    /// <summary>
+    /// Потвърждава час. Позволено е само от статус Pending.
+    /// </summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ConfirmAppointment(int id, DateTime? date, int? employeeId)
     {
@@ -75,6 +83,10 @@ public class AdminAppointmentsController : Controller
         return RedirectToAction(nameof(Index), new { date = date?.ToString("yyyy-MM-dd"), employeeId });
     }
 
+
+    /// <summary>
+    /// Отменя час. Позволено е от Pending и Confirmed; отмененият час е краен.
+    /// </summary>
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelAppointment(int id, DateTime? date, int? employeeId)
     {

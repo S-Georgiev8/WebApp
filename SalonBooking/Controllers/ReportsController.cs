@@ -7,6 +7,10 @@ using SalonBooking.ViewModels;
 
 namespace SalonBooking.Controllers;
 
+
+/// <summary>
+/// Справки за администратора: оборот и най-търсени услуги за избран период.
+/// </summary>
 [Authorize(Roles = "Admin")]
 public class ReportsController : Controller
 {
@@ -17,6 +21,12 @@ public class ReportsController : Controller
         _db = db;
     }
 
+
+    /// <summary>
+    /// Показва справката за периода [from, to]. По подразбиране: от началото на месеца до днес.
+    /// Отменените часове не се броят. Приходът е само от потвърдените.
+    /// </summary>
+    
     public async Task<IActionResult> Index(DateTime? from, DateTime? to)
     {
         var start = (from ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)).Date;
@@ -30,6 +40,10 @@ public class ReportsController : Controller
             return View(model);
         }
 
+        // end.AddDays(1) с "<" включва целия последен ден (до 23:59:59).
+        // SQLite няма тип decimal и EF Core не може да сумира decimal в базата,
+        // затова първо зареждаме часовете (ToListAsync) и сумираме в паметта.
+
         var appointments = await _db.Appointments
             .Include(a => a.Service)
             .Where(a => a.StartTime >= start
@@ -39,6 +53,7 @@ public class ReportsController : Controller
 
         var confirmed = appointments.Where(a => a.Status == AppointmentStatus.Confirmed).ToList();
 
+        // Приходът е само от потвърдените: чакащите още може да се отменят.
         model.Turnover = confirmed.Sum(a => a.TotalPrice);
         model.ConfirmedCount = confirmed.Count;
         model.PendingCount = appointments.Count(a => a.Status == AppointmentStatus.Pending);

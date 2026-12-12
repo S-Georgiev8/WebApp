@@ -6,6 +6,9 @@ using SalonBooking.ViewModels;
 
 namespace SalonBooking.Controllers;
 
+/// <summary>
+/// Регистрация, вход, изход и страницата "Достъп отказан".
+/// </summary>
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
@@ -58,6 +61,10 @@ public class AccountController : Controller
         return View(new RegisterViewModel());
     }
 
+    /// <summary>
+    /// Създава нов клиент, дава му роля Client и го вписва автоматично.
+    /// </summary>
+
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
@@ -67,6 +74,7 @@ public class AccountController : Controller
 
         var user = new ApplicationUser
         {
+            //E-mail-ът служи и като потребителско име, затова при вход се въвежда e-mail.
             UserName = model.Email,
             Email = model.Email,
             FullName = model.FullName
@@ -88,6 +96,11 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+
+    /// <summary>
+    /// Превежда грешките на Identity на български по техния код.
+    /// Непознатите кодове остават с оригиналното описание.
+    /// </summary>
     private static string TranslateError(IdentityError error) => error.Code switch
     {
         "DuplicateUserName" or "DuplicateEmail" => "Този e-mail вече е регистриран.",
