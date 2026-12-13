@@ -7,7 +7,9 @@ using SalonBooking.ViewModels;
 
 namespace SalonBooking.Controllers
 {
-    //[AllowAnonymous]
+    /// <summary>
+    /// Публичен списък със служители и административно управление на екипа.
+    /// </summary>
     public class EmployeesController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -17,6 +19,9 @@ namespace SalonBooking.Controllers
             _db = db;
         }
 
+        /// <summary>
+        /// Показва активните служители и услугите, които предлагат.
+        /// </summary>
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
@@ -32,6 +37,9 @@ namespace SalonBooking.Controllers
 
         }
 
+        /// <summary>
+        /// Показва всички служители на администратора, включително деактивираните.
+        /// </summary>
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Manage() 
         { 
@@ -45,6 +53,9 @@ namespace SalonBooking.Controllers
             return View(employees);
         }
 
+        /// <summary>
+        /// Подготвя формата за нов служител и списъка с налични услуги.
+        /// </summary>
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
@@ -53,6 +64,7 @@ namespace SalonBooking.Controllers
             return View(model);
         }
 
+        // Зарежда услугите, които се показват като отметки във формата.
         private async Task PopularServicesAsync(EmployeeFormViewModel model) 
         { 
             model.AvailableServices = await _db.Services
@@ -66,6 +78,9 @@ namespace SalonBooking.Controllers
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Създава служител и връзките му към избраните услуги.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -107,21 +122,26 @@ namespace SalonBooking.Controllers
 
             TempData["Success"] = "Служителят е добавен.";
             return RedirectToAction(nameof(Manage));
-        } 
+        }
 
+        // Проверява дали всички подадени ID-та съответстват на съществуващи услуги.
         private async Task<List<Service>?> GetSelectedServiceAsync(EmployeeFormViewModel model)
         {
             model.SelectedServiceIds = model.SelectedServiceIds
+                // Премахваме повторени ID-та, преди да проверим избраните услуги.
                 .Distinct()
                 .ToList();
 
             var services = await _db.Services
                 .Where(s => model.SelectedServiceIds.Contains(s.Id))
                 .ToListAsync();
-
+            // Отхвърляме заявката, ако някое подадено ID не съответства на услуга в базата.
             return services.Count == model.SelectedServiceIds.Count ? services : null;
         }
 
+        /// <summary>
+        /// Зарежда служителя и попълва формата с текущите му данни и услуги.
+        /// </summary>
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
@@ -146,6 +166,9 @@ namespace SalonBooking.Controllers
             return View(model);
         }
 
+        /// <summary>
+        /// Обновява данните на служителя и избора му от услуги.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -183,6 +206,7 @@ namespace SalonBooking.Controllers
 
             employee.FullName = model.FullName.Trim();
 
+            // Сравняваме новия и текущия избор, за да добавим или премахнем само променените връзки.
             var selectedIds = services.Select(s => s.Id).ToHashSet();
             var existingIds = employee.EmployeeServices.Select(es => es.ServiceId).ToHashSet();
 
@@ -207,6 +231,9 @@ namespace SalonBooking.Controllers
             return RedirectToAction(nameof(Manage));
         }
 
+        /// <summary>
+        /// Активира или деактивира служител според подадената стойност.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -227,6 +254,9 @@ namespace SalonBooking.Controllers
             return RedirectToAction(nameof(Manage));
         }
 
+        /// <summary>
+        /// Изтрива служител само ако няма свързани часове.
+        /// </summary>
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -251,6 +281,7 @@ namespace SalonBooking.Controllers
                 .Where(es => es.EmployeeId == id)
                 .ToListAsync();
 
+            // Първо премахваме връзките към услугите, после служителя.
             _db.EmployeeServices.RemoveRange(employeeServices);
             _db.Employees.Remove(employee);
 
