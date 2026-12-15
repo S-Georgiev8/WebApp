@@ -210,7 +210,7 @@ namespace SalonBooking.Controllers
             _context.Appointments.Add(appointment);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Index", "Services");
+            return RedirectToAction("Index", "Home");
 
         }
 
