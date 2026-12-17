@@ -8,6 +8,9 @@ using SalonBooking.ViewModels;
 
 namespace SalonBooking.Controllers
 {
+    /// <summary>
+    /// Показва и управлява часовете на влезлия клиент.
+    /// </summary>
     [Authorize]
     public class MyAppointmentsController : Controller
     {
@@ -22,6 +25,9 @@ namespace SalonBooking.Controllers
             _userManager = userManager;
         }
 
+        /// <summary>
+        /// Показва часовете само на текущия клиент, разделени на предстоящи и минали.
+        /// </summary>
         public async Task<IActionResult> Index()
         {
             var clientId = _userManager.GetUserId(User);
@@ -37,6 +43,7 @@ namespace SalonBooking.Controllers
             .AsNoTracking()
             .Where(a => a.ClientId == clientId);
 
+            // Разделяме часовете по началния им момент, независимо от статуса им.
             var upcoming = await clientAppointments
             .Where(a => a.StartTime > now)
             .OrderBy(a => a.StartTime)
@@ -72,6 +79,9 @@ namespace SalonBooking.Controllers
             });
         }
 
+        /// <summary>
+        /// Отменя бъдещ час, ако принадлежи на текущия клиент.
+        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cancel(int id)
