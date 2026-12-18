@@ -27,7 +27,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="text-muted">Оборот (потвърдени)</div>
-                    <div class="fs-3 fw-bold">@Model.Turnover.ToString("0.00") лв.</div>
+                    <div class="fs-3 fw-bold">@Model.Turnover.ToString("0.00") €</div>
                 </div>
             </div>
         </div>
@@ -78,7 +78,7 @@
                         <td>@row.ConfirmedCount</td>
                         <td class="text-muted">@row.PendingCount</td>
                         <td class="fw-bold">@row.TotalCount</td>
-                        <td>@row.Revenue.ToString("0.00") лв.</td>
+                        <td>@row.Revenue.ToString("0.00") €</td>
                     </tr>
                 }
             </tbody>
@@ -89,7 +89,7 @@
                     <td>@Model.ConfirmedCount</td>
                     <td>@Model.PendingCount</td>
                     <td>@(Model.ConfirmedCount + Model.PendingCount)</td>
-                    <td>@Model.Turnover.ToString("0.00") лв.</td>
+                    <td>@Model.Turnover.ToString("0.00") €</td>
                 </tr>
             </tfoot>
         </table>

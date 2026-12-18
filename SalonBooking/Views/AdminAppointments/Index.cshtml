@@ -68,7 +68,7 @@ else
                     <td>@a.Client.FullName<br /><small class="text-muted">@a.Client.Email</small></td>
                     <td>@a.Service.Name</td>
                     <td>@a.Employee.FullName</td>
-                    <td>@a.TotalPrice.ToString("0.00") лв.</td>
+                    <td>@a.TotalPrice.ToString("0.00") €</td>
                     <td><span class="badge @StatusCss(a.Status)">@StatusText(a.Status)</span></td>
                     <td class="text-nowrap">
                         @if (a.Status == AppointmentStatus.Pending)
