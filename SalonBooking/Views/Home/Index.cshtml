@@ -1,9 +1,192 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using SalonBooking.ViewModels.Home
+@model HomePageViewModel
+
+@{
+    ViewData["Title"] = "Салон за красота";
+
+    string EmployeeImage(string fullName) => fullName switch
+    {
+        "Елена Петрова" => "~/images/employees/elena-petrova.jpeg",
+        "Ива Георгиева" => "~/images/employees/iva-georgieva.jpeg",
+        "Мария Иванова" => "~/images/employees/maria-ivanova.jpeg",
+        "Николай Димитров" => "~/images/employees/nikolay-dimitrov.jpeg",
+        "Десислава Колева" => "~/images/employees/desislava-koleva.jpeg",
+        _ => "~/images/employees/employee-placeholder.jpeg"
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Добре дошли</h1>
-    <p>Разгледайте услугите ни и запазете час онлайн.</p>
-    <a class="btn btn-dark" asp-controller="Services" asp-action="Index">Към услугите</a>
+<section class="home-hero mb-5">
+    <img class="home-hero__image"
+         src="@Url.Content("~/images/home/hero.jpg")"
+         alt=""
+         fetchpriority="high" />
+
+    <div class="home-hero__shade"></div>
+
+    <div class="home-hero__content">
+        <p class="home-hero__eyebrow">Салон за красота</p>
+        <h1>Погрижете се за себе си</h1>
+        <p>Изберете услуга и запазете час при нашия екип.</p>
+        <a asp-controller="Services"
+           asp-action="Index"
+           class="btn btn-primary btn-lg">
+            Разгледайте услугите
+        </a>
+    </div>
+</section>
+
+<div class="container py-4">
+    <section id="services" class="mb-5">
+        <div class="d-flex flex-column flex-sm-row justify-content-between
+            align-items-sm-end gap-3 mb-4">
+            <div>
+                <h2 class="h2 mb-2">Популярни услуги</h2>
+                <p class="text-body-secondary mb-0">
+                    Изберете услуга, за да продължите към запазване на час.
+                </p>
+            </div>
+
+            <a asp-controller="Services"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                Всички услуги
+            </a>
+        </div>
+
+        @if (!Model.FeaturedServices.Any())
+        {
+            <p class="text-body-secondary">В момента няма добавени услуги.</p>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+                @foreach (var service in Model.FeaturedServices)
+                {
+                    <div class="col">
+                        <article class="card h-100 shadow-sm">
+                            <div class="ratio ratio-16x9 bg-body-secondary">
+                                <img src="@Url.Content(ServiceImage(service.Name))"
+                                     alt="@service.Name"
+                                     class="service-card-image"
+                                     loading="lazy"
+                                     onerror="this.remove()" />
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <h3 class="h5 card-title">@service.Name</h3>
+
+                                <p class="card-text text-body-secondary">
+                                    @(string.IsNullOrWhiteSpace(service.Description)
+                                        ? "Описание не е добавено."
+                                        : service.Description)
+                                </p>
+
+                                <div class="d-flex justify-content-between gap-3
+                                    border-top pt-3 mb-3 mt-auto">
+                                    <div>
+                                        <div class="small text-body-secondary">Цена</div>
+                                        <strong>@service.Price.ToString("F2") €</strong>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-body-secondary">Продължителност</div>
+                                        <strong>@service.DurationMinutes мин.</strong>
+                                    </div>
+                                </div>
+
+                                <a asp-controller="Booking"
+                                   asp-action="Index"
+                                   asp-route-serviceId="@service.Id"
+                                   class="btn btn-primary w-100">
+                                    Запази час
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="mb-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between
+            align-items-sm-end gap-3 mb-4">
+            <div>
+                <h2 class="h2 mb-2">Нашият екип</h2>
+                <p class="text-body-secondary mb-0">
+                    Запознайте се със служителите и услугите, които предлагат.
+                </p>
+            </div>
+
+            <a asp-controller="Employees"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                Всички служители
+            </a>
+        </div>
+
+        @if (!Model.FeaturedEmployees.Any())
+        {
+            <p class="text-body-secondary">В момента няма активни служители.</p>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var employee in Model.FeaturedEmployees)
+                {
+                    <div class="col">
+                        <article class="card h-100 shadow-sm">
+                            <div class="card-body d-flex align-items-center gap-3">
+                                <img src="@Url.Content(EmployeeImage(employee.FullName))"
+                                     alt="@employee.FullName"
+                                     class="home-employee-photo rounded-circle"
+                                     width="112"
+                                     height="112"
+                                     loading="lazy"
+                                     decoding="async" />
+
+                                <div>
+                                    <h3 class="h5 mb-2">@employee.FullName</h3>
+                                    <p class="small text-body-secondary mb-2">Услуги</p>
+
+                                    @if (!employee.EmployeeServices.Any())
+                                    {
+                                        <span class="small text-body-secondary">
+                                            Няма добавени услуги.
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach (var link in employee.EmployeeServices
+                                                .OrderBy(link => link.Service.Name))
+                                            {
+                                                <span class="badge rounded-pill
+                                                    text-bg-light border text-dark">
+                                                    @link.Service.Name
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
 </div>
+
+@functions {
+    private static string ServiceImage(string serviceName) => serviceName switch
+    {
+        "Боядисване" => "~/images/services/hair-coloring.jpeg",
+        "Дамско подстригване" => "~/images/services/womens-haircut.jpeg",
+        "Маникюр" => "~/images/services/manicure.jpeg",
+        "Мъжко подстригване" => "~/images/services/mens-haircut.jpeg",
+        "Педикюр" => "~/images/services/pedicure.jpeg",
+        "Професионален грим" => "~/images/services/makeup.jpeg",
+        "Почистване на лице" => "~/images/services/facial-cleaning.jpeg",
+        _ => "~/images/services/default.jpeg"
+    };
+}
