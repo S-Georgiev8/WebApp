@@ -19,7 +19,7 @@
 - ASP.NET Core MVC (.NET 10)
 - Entity Framework Core 10 + SQLite
 - ASP.NET Core Identity (потребители и роли)
-- Bootstrap 5.3 (тема [от Bootswatch])
+- Bootstrap 5.3
 
 ## Изисквания
 
